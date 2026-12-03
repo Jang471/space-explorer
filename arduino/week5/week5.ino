@@ -1,13 +1,20 @@
-#define BUTTON 2
+#include <Servo.h>
+
 #define VARIABLE_R A1
 #define LIGHT A3
 
-int prev_value = 0;
+#define SERVO A0
+#define LED 6
+
+Servo myServo;
 
 void setup() {
-  pinMode(BUTTON, INPUT);
   pinMode(VARIABLE_R, INPUT);
   pinMode(LIGHT, INPUT);
+
+  pinMode(LED, OUTPUT);
+
+  myServo.attach(SERVO);
 
   Serial.begin(9600);
 
@@ -21,23 +28,16 @@ void loop() {
 }
 
 void serialEvent() {
-  int signal = Serial.read();
+  int servoValue = Serial.parseInt();
+  int ledValue = Serial.parseInt();
+
+  myServo.write(servoValue);
+  analogWrite(LED, ledValue);
 
   int value1 = analogRead(VARIABLE_R);
   int value2 = analogRead(LIGHT);
-  int value3 = digitalRead(BUTTON);
 
   Serial.print(value1);
   Serial.print(",");
-
-  Serial.print(value2);
-  Serial.print(",");
-
-  if (value3 == 0 && prev_value == 1) {
-    Serial.println("pressed");
-  } else {
-    Serial.println("unpressed");
-  }
-
-  prev_value = value3;
+  Serial.println(value2);
 }
